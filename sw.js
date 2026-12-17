@@ -1,6 +1,6 @@
 'use strict';
 /* Service worker RANTING Musik — cache hanya untuk path aplikasi ini. */
-const CACHE = 'ranting-musik-v1';
+const CACHE = 'ranting-musik-v2';
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'lame.min.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

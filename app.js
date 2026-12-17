@@ -7,15 +7,16 @@ const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%6
 function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-const GENRES=['Pop','Akustik','Dangdut ringan','Lo-fi','EDM','Rock','Balada','Anak ceria'];
-const MOODS=['Bahagia','Sedih','Semangat','Tenang','Romantis','Epik'];
+const GENRES=['Pop','Akustik','Dangdut ringan','Lo-fi','EDM','Rock','Balada','Anak ceria','Reggae'];
+const MOODS=['Bahagia','Sedih','Semangat','Tenang','Romantis','Epik','Satir Gelap'];
 const DURATIONS=[30,60,120,180,240,300,420];
 const EXAMPLES=[
  'Lagu galau tentang rindu yang tak sampai, hujan di malam hari, piano lembut',
  'Lagu semangat pagi untuk memulai usaha, ceria dan penuh harapan',
  'Balada tentang ibu dan doa yang tak pernah putus',
  'Lagu anak ceria tentang bermain di taman bersama teman',
- 'Dangdut ringan tentang joget santai di kampung halaman'
+ 'Dangdut ringan tentang joget santai di kampung halaman',
+ 'Reggae slow berat kritik sosial, satir gelap sinis tapi groovy, chorus dinyanyikan ramai'
 ];
 const VOICES={
  'Serak Basah Emosional ★ Viral':{oct:-1,formants:[650,1080,2600],rasp:1,breath:.5,vib:5.2,bright:.55},
@@ -25,6 +26,7 @@ const VOICES={
  'Perempuan Lembut':{oct:0,formants:[800,1250,3000],rasp:.08,breath:.25,vib:5.4,bright:.75},
  'Laki-laki Hangat':{oct:-1,formants:[640,1050,2550],rasp:.18,breath:.25,vib:4.9,bright:.55},
  'Anak Ceria':{oct:1,formants:[950,1500,3400],rasp:0,breath:.15,vib:6,bright:.9},
+ 'Pria Tegas Serak':{oct:-1,formants:[630,1020,2450],rasp:.55,breath:.3,vib:4.7,bright:.5,choirChorus:true},
  'Paduan Suara':{oct:0,formants:[750,1180,2850],rasp:.05,breath:.2,vib:5,bright:.7,choir:true},
  'Instrumental Murni':{oct:0,formants:[700,1100,2600],rasp:0,breath:0,vib:5,bright:.6,off:true}
 };
@@ -47,7 +49,8 @@ const PRESETS={
  'Lo-fi Santai':{genre:'Lo-fi',mood:'Tenang',bpm:72,voice:'Instrumental Murni',lead:'Piano',bassStyle:'Sub',structure:'Otomatis',rasp:0,wet:35,emotion:40,energy:35,drum:45,density:40,swing:55},
  'EDM Festival':{genre:'EDM',mood:'Semangat',bpm:128,voice:'Emosional Power',lead:'Synth Lead',bassStyle:'Sub',structure:'EDM Build-Drop',modulate:false,rasp:35,wet:50,emotion:80,energy:95,drum:95,density:85},
  'Balada Sinematik':{genre:'Balada',mood:'Epik',bpm:68,voice:'Emosional Power',lead:'Strings',bassStyle:'Lembut',structure:'Balada Panjang',modulate:true,rasp:40,wet:75,emotion:90,energy:60,drum:50,density:70,reverb:80},
- 'Anak Ceria':{genre:'Anak ceria',mood:'Bahagia',bpm:116,voice:'Anak Ceria',lead:'Piano',bassStyle:'Walking',structure:'Pop Standar',rasp:0,wet:30,emotion:55,energy:80,drum:65,density:55}
+ 'Anak Ceria':{genre:'Anak ceria',mood:'Bahagia',bpm:116,voice:'Anak Ceria',lead:'Piano',bassStyle:'Walking',structure:'Pop Standar',rasp:0,wet:30,emotion:55,energy:80,drum:65,density:55},
+ 'Reggae Kritik Sosial':{genre:'Reggae',mood:'Satir Gelap',bpm:72,voice:'Pria Tegas Serak',lead:'Gitar Akustik',bassStyle:'Groove',structure:'Pop Standar',modulate:false,rasp:45,wet:55,emotion:80,vibrato:35,warmth:65,brightness:50,voiceReverb:55,voiceVol:85,drum:70,density:60,energy:70,complexity:50,swing:30,mixLead:70,mixBass:80,mixDrum:75,mixPad:45,reverb:60,delay:55,eqBass:58,eqTreble:50,prompt:'Reggae slow berat satir kritik sosial, gelap sinis tapi groovy, vokal pria tegas sedikit serak, chorus dinyanyikan ramai, dub delay'}
 };
 const DEFAULT_PRO={voice:'Serak Basah Emosional ★ Viral',lead:'Piano',bassStyle:'Lembut',keyNote:'Otomatis',scaleMode:'Otomatis',structure:'Otomatis',modulate:true};
 [...SLIDERS.voice,...SLIDERS.music,...SLIDERS.mix].forEach(([k,,v])=>DEFAULT_PRO[k]=v);
@@ -57,10 +60,10 @@ const LS_KEY='ranting-musik-history-v1';
 
 /* ---------- Komposisi ---------- */
 function moodTheory(mood,scaleMode){
-  const minorMoods=['Sedih','Epik'];
+  const minorMoods=['Sedih','Epik','Satir Gelap'];
   let minor=scaleMode==='Minor'?true:scaleMode==='Mayor'?false:minorMoods.includes(mood);
   const prog=minor
-    ?(mood==='Epik'?[[0,'m'],[10,'M'],[8,'M'],[10,'M']]:[[0,'m'],[8,'M'],[3,'M'],[10,'M']])
+    ?(mood==='Epik'||mood==='Satir Gelap'?[[0,'m'],[10,'M'],[8,'M'],[10,'M']]:[[0,'m'],[8,'M'],[3,'M'],[10,'M']])
     :(mood==='Sedih'||mood==='Romantis'?[[9,'m'],[5,'M'],[0,'M'],[7,'M']]:[[0,'M'],[7,'M'],[9,'m'],[5,'M']]);
   return{minor,prog,scale:minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]};
 }
@@ -92,7 +95,7 @@ function compose(song){
   for(let i=0;i<8;i++){deg=clamp(deg+Math.floor(rand()*5)-2,0,13);motif.push(deg)}
   const scaleNote=d=>tonic+th.scale[((d%7)+7)%7]+12*Math.floor(d/7);
   const events=[];
-  const energyBase={Bahagia:.75,Sedih:.45,Semangat:.9,Tenang:.35,Romantis:.5,Epik:.8}[song.mood]||.6;
+  const energyBase={Bahagia:.75,Sedih:.45,Semangat:.9,Tenang:.35,Romantis:.5,Epik:.8,'Satir Gelap':.7}[song.mood]||.6;
   for(let bar=0;bar<totalBars;bar++){
     const sec=secOfBar(bar),barInSec=bar-sec.startBar;
     const lastChorus=sec.name==='Chorus'&&bar>=secs[5].startBar;
@@ -113,6 +116,13 @@ function compose(song){
         if(rand()<.25)continue;
         events.push({t:t0+i*(4/steps)*spb+human(),type:'arp',midi:chordTones[i%3]+12,dur:spb*.9,vel:.10+.12*energy});
       }
+    }
+    // Skank gitar reggae: stab akor pendek di offbeat (ketuk "dan").
+    if(song.genre==='Reggae'&&sec.name!=='Outro'){
+      const skankBeats=sec.name==='Bridge'?[1.5,3.5]:[.5,1.5,2.5,3.5];
+      skankBeats.forEach(beat=>{
+        events.push({t:t0+beat*spb,type:'skank',notes:chordTones,dur:spb*.3,vel:(.16+.3*energy)*(p.density/100+.25)});
+      });
     }
     // Bass
     const bassPatterns={'Lembut':[0,2],'Groove':[0,.75,1.5,2.5,3.5],'Sub':[0,2.5],'Walking':[0,1,2,3]};
@@ -169,6 +179,7 @@ function drumPattern(genre,section){
   else if(genre==='Akustik'||genre==='Balada'){put('kick',[0,8]);put('brush',[4,12]);put('hat',[0,8]);}
   else if(genre==='Rock'){put('kick',[0,8,10]);put('snare',[4,12]);put('hat',hats);}
   else if(genre==='Anak ceria'){put('kick',[0,4,8,12]);put('clap',[4,12]);put('hat',hats);}
+  else if(genre==='Reggae'){put('hat',[2,6,10,14]);put('brush',[4,12]);put('onedrop',[8]);}
   else{put('kick',[0,8]);put('snare',[4,12]);put('hat',hats);}
   if(section==='Bridge'&&genre!=='EDM'){for(let i=0;i<16;i++)if(p[i]==='hat'&&i%4)p[i]=null}
   return p;
@@ -267,7 +278,7 @@ function playVoice(ctx,dest,ev,song,sources){
   const peak=ev.vel*.5*secBoost*(0.65+emotion*.55);
   const g=ctx.createGain();g.connect(dest);
   env(g,t,peak,.07,ev.dur,.16);
-  const voices=ch.choir?[-7,0,7]:[0];
+  const voices=(ch.choir||(ch.choirChorus&&ev.section==='Chorus'))?[-7,0,7]:[0];
   voices.forEach(det=>{
     const o=ctx.createOscillator();o.type='sawtooth';
     // Slide masuk nada + sedikit turun di akhir frasa (emosional).
@@ -320,7 +331,8 @@ function playDrum(ctx,dest,ev,sources){
     const g=ctx.createGain();g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05);sources.push(o);
   };
-  if(ev.kind==='kick')tone(150,45,v*.9,.24);
+  if(ev.kind==='onedrop'){tone(150,45,v*.95,.26);noise('bandpass',1900,.7,v*.5,.16);tone(195,140,v*.3,.1,'triangle')}
+  else if(ev.kind==='kick')tone(150,45,v*.9,.24);
   else if(ev.kind==='snare'){noise('bandpass',1900,.7,v*.55,.16);tone(195,140,v*.3,.1,'triangle')}
   else if(ev.kind==='clap'){[0,.012,.024].forEach(d=>{const e={...ev,t:t+d};const n=ctx.createBufferSource();n.buffer=noiseBuffer(ctx);const flt=ctx.createBiquadFilter();flt.type='bandpass';flt.frequency.value=1400;flt.Q.value=1.4;const g=ctx.createGain();g.gain.setValueAtTime(v*.4,e.t);g.gain.exponentialRampToValueAtTime(.0001,e.t+.14);n.connect(flt);flt.connect(g);g.connect(dest);n.start(e.t);n.stop(e.t+.2);sources.push(n)})}
   else if(ev.kind==='hat')noise('highpass',7600,.7,v*.5,.05);
@@ -341,6 +353,16 @@ function scheduleEvent(ctx,master,ev,song,sources){
     ev.notes.slice(0,LITE?2:3).forEach(midi=>{
       const g=ctx.createGain();g.connect(master.pad);env(g,ev.t,ev.vel,.35,ev.dur,.5);
       [-4].forEach(det=>{const o=osc(ctx,'sawtooth',mtof(midi),ev.t,ev.dur);o.detune.value=det;const flt=ctx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=1500;o.connect(flt);flt.connect(g);sources.push(o)});
+    });
+  }
+  else if(ev.type==='skank'){
+    ev.notes.forEach((midi,i)=>{
+      const t=ev.t+i*.008;
+      const g=ctx.createGain();g.connect(master.lead);env(g,t,ev.vel*.4,.003,ev.dur,.05);
+      const flt=ctx.createBiquadFilter();flt.type='lowpass';
+      flt.frequency.setValueAtTime(2600,t);flt.frequency.exponentialRampToValueAtTime(800,t+ev.dur);
+      flt.connect(g);
+      const o=osc(ctx,'sawtooth',mtof(midi),t,ev.dur);o.connect(flt);sources.push(o);
     });
   }
   else if(ev.type==='arp'){
