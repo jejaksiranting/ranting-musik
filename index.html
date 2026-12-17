@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RANTING Musik — Pembuat Musik Milik Sendiri</title>
+<meta name="description" content="RANTING Musik: buat lagu dari prompt langsung di browser. Gratis, milik sendiri, tanpa langganan.">
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="icon.svg" alt="" width="42" height="42">
+    <div>
+      <h1>RANTING <span>Musik</span></h1>
+      <p>Pembuat musik milik sendiri · gratis · tanpa langganan</p>
+    </div>
+  </div>
+  <button id="btnInstall" class="btn ghost hidden" type="button">Pasang Aplikasi</button>
+</header>
+
+<main>
+  <section class="card guide" aria-label="Panduan pakai">
+    <h2>Cara pakai</h2>
+    <ol>
+      <li><strong>Tulis ide lagu</strong> atau klik contoh prompt / preset.</li>
+      <li><strong>Pilih genre, mood, tempo, durasi</strong> — mode Profesional untuk karakter suara &amp; mixing.</li>
+      <li><strong>Tekan Buat Musik</strong>, dengarkan, lalu unduh WAV/MP3. Lagu tersimpan di riwayat perangkat ini.</li>
+    </ol>
+  </section>
+
+  <section class="card" aria-label="Buat lagu">
+    <h2>Buat Lagu</h2>
+
+    <label class="field">
+      <span>Prompt / ide lagu</span>
+      <textarea id="prompt" rows="3" placeholder="Contoh: lagu galau tentang rindu yang tak sampai, hujan di malam hari, piano lembut"></textarea>
+    </label>
+    <div class="chips" id="examples" aria-label="Contoh prompt"></div>
+
+    <label class="field">
+      <span>Judul (kosongkan untuk judul otomatis)</span>
+      <input id="title" type="text" placeholder="Judul lagu">
+    </label>
+
+    <div class="grid2">
+      <label class="field"><span>Genre</span><select id="genre"></select></label>
+      <label class="field"><span>Mood</span><select id="mood"></select></label>
+    </div>
+
+    <label class="field">
+      <span>Tempo: <strong id="bpmLabel">76 BPM</strong></span>
+      <input id="bpm" type="range" min="60" max="160" step="1" value="76">
+    </label>
+
+    <div class="field">
+      <span class="field-label">Durasi</span>
+      <div class="chips" id="durations"></div>
+    </div>
+
+    <label class="field">
+      <span>Lirik (opsional)</span>
+      <textarea id="lyrics" rows="6" placeholder="Tulis lirikmu di sini, atau tekan tombol buat contoh lirik."></textarea>
+    </label>
+    <button id="btnLyrics" class="btn ghost" type="button">Buatkan Contoh Lirik dari Prompt</button>
+
+    <div class="field">
+      <span class="field-label">Preset siap pakai</span>
+      <div class="chips" id="presets"></div>
+    </div>
+
+    <div class="mode-row" role="group" aria-label="Mode">
+      <button id="modeSimple" class="btn mode active" type="button">Sederhana</button>
+      <button id="modePro" class="btn mode" type="button">Profesional</button>
+    </div>
+
+    <div id="proPanel" class="pro hidden">
+      <h3>Karakter Suara</h3>
+      <p class="note">Vokal sintetis bersenandung mengikuti melodi — belum mengucapkan kata seperti vokal manusia, dan bukan meniru penyanyi tertentu.</p>
+      <label class="field"><span>Karakter suara</span><select id="voice"></select></label>
+      <button id="btnPreview" class="btn ghost" type="button">Dengar Contoh Suara</button>
+      <div id="voiceSliders"></div>
+
+      <h3>Karakter Musik</h3>
+      <div class="grid2">
+        <label class="field"><span>Instrumen utama</span><select id="lead"></select></label>
+        <label class="field"><span>Gaya bass</span><select id="bassStyle"></select></label>
+        <label class="field"><span>Kunci nada</span><select id="keyNote"></select></label>
+        <label class="field"><span>Mode nada</span><select id="scaleMode"></select></label>
+        <label class="field"><span>Struktur lagu</span><select id="structure"></select></label>
+        <label class="check"><input id="modulate" type="checkbox"> Naik nada di chorus terakhir</label>
+      </div>
+      <div id="musicSliders"></div>
+
+      <h3>Mixing</h3>
+      <div id="mixSliders"></div>
+    </div>
+
+    <div class="actions">
+      <button id="btnCreate" class="btn primary big" type="button">Buat Musik</button>
+      <button id="btnVariation" class="btn ghost big" type="button">Acak / Variasi</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card player" aria-label="Pemutar">
+    <h2 id="nowTitle">Belum ada lagu</h2>
+    <p id="nowMeta" class="note">Buat lagu pertamamu, atau pilih dari riwayat di bawah.</p>
+    <canvas id="visualizer" width="640" height="110" aria-hidden="true"></canvas>
+    <div class="progress-wrap">
+      <span id="timeNow">0:00</span>
+      <input id="progress" type="range" min="0" max="1000" value="0" aria-label="Posisi lagu">
+      <span id="timeTotal">0:00</span>
+    </div>
+    <div class="actions">
+      <button id="btnPlay" class="btn primary" type="button">Putar</button>
+      <button id="btnStop" class="btn ghost" type="button">Berhenti</button>
+      <button id="btnFav" class="btn ghost" type="button">Favoritkan</button>
+    </div>
+    <div class="actions">
+      <button id="btnWav" class="btn ghost" type="button">Unduh WAV</button>
+      <button id="btnMp3" class="btn ghost" type="button">Unduh MP3</button>
+    </div>
+    <p id="downloadInfo" class="note"></p>
+    <div id="karaoke" class="karaoke" aria-label="Lirik berjalan"></div>
+  </section>
+
+  <section class="card" aria-label="Riwayat lagu">
+    <div class="row-between">
+      <h2>Riwayat Lagu</h2>
+      <div class="actions small">
+        <button id="btnExport" class="btn ghost" type="button">Ekspor Cadangan</button>
+        <label class="btn ghost file-label">Impor Cadangan<input id="importFile" type="file" accept="application/json" hidden></label>
+      </div>
+    </div>
+    <p class="note">Riwayat tersimpan di browser perangkat ini saja. Ekspor cadangan secara berkala agar tidak hilang bila data browser dibersihkan.</p>
+    <div id="history"></div>
+  </section>
+
+  <details class="card">
+    <summary><strong>Batasan &amp; rencana peningkatan</strong></summary>
+    <p>RANTING Musik adalah aplikasi milikmu sendiri: gratis, tanpa kredit, tanpa langganan, tanpa API berbayar. Musiknya dikomposisi prosedural langsung di browser dari prompt dan pengaturanmu; karakter suaranya vokal sintetis bersenandung, belum vokal manusia yang mengucapkan lirik seperti Suno.</p>
+    <p>Rencana peningkatan jalur gratis/open-source saja: 1) sampel instrumen bebas lisensi + mixing lebih baik, 2) model musik kecil open-source lokal di PC sendiri (mis. MusicGen small), 3) vokal open-source lokal. Modal berbayar hanya dipertimbangkan setelah benar-benar menghasilkan.</p>
+  </details>
+
+  <footer>
+    <p>RANTING Musik · dibuat untuk dipakai sendiri · lagu yang kamu buat milikmu</p>
+  </footer>
+</main>
+<script src="lame.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
